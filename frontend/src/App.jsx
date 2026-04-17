@@ -49,11 +49,11 @@ export default function App() {
     }
   }, [butterfly.params, butterfly.lastChanges])
 
-  // Check Ollama on mount
+  // Check LM Studio on mount
   useEffect(() => {
     fetch(`${API}/health`)
       .then(r => r.json())
-      .then(d => setOllamaStatus(d.ollama))
+      .then(d => setOllamaStatus(d.lm_studio))
       .catch(() => setOllamaStatus({ available: false }))
   }, [])
 
@@ -145,7 +145,7 @@ export default function App() {
               background: ollamaStatus.available ? '#10B981' : '#EF4444',
               boxShadow: ollamaStatus.available ? '0 0 6px #10B981' : '0 0 6px #EF4444',
             }} />
-            {ollamaStatus.available ? 'Ollama live' : 'Ollama offline'}
+            {ollamaStatus.available ? 'LM Studio live' : 'LM Studio offline'}
           </div>
         )}
 
@@ -200,10 +200,10 @@ export default function App() {
 
           {ollamaStatus && (
             <div style={{ marginTop: '0.75rem', padding: '0.6rem', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              <div style={{ marginBottom: '0.25rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Ollama</div>
+              <div style={{ marginBottom: '0.25rem', fontWeight: 600, color: 'var(--text-secondary)' }}>LM Studio</div>
               {ollamaStatus.available
-                ? <div>✅ Models: {(ollamaStatus.models ?? []).join(', ') || 'none pulled'}</div>
-                : <div>❌ Not connected — run <code style={{ color: 'var(--accent)' }}>ollama serve</code></div>
+                ? <div>✅ Models: {(ollamaStatus.models ?? []).join(', ') || 'none loaded'}</div>
+                : <div>❌ Not connected — open LM Studio and <code style={{ color: 'var(--accent)' }}>Start Server</code></div>
               }
             </div>
           )}

@@ -1,6 +1,7 @@
 """
-RAG Engine: PDF ingestion, FAISS vector store, Ollama chat.
+RAG Engine: PDF ingestion, FAISS vector store, LM Studio chat.
 Uses sentence-transformers for local embeddings (no API key needed).
+LM Studio must be running with its local server enabled (default: localhost:1234).
 """
 
 import io
@@ -25,8 +26,10 @@ try:
 except ImportError:
     FAISS_AVAILABLE = False
 
-OLLAMA_BASE = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3")
+LM_STUDIO_BASE = os.getenv("LM_STUDIO_BASE_URL", "http://localhost:1234/v1")
+# LM Studio model identifier — must match what is loaded in LM Studio.
+# Leave as "local-model" to let LM Studio use whichever model is currently loaded.
+LM_STUDIO_MODEL = os.getenv("LM_STUDIO_MODEL", "local-model")
 CHUNK_SIZE = 600       # characters per chunk
 CHUNK_OVERLAP = 80     # overlap between chunks
 TOP_K = 4              # number of context chunks to retrieve
@@ -158,7 +161,7 @@ class RAGEngine:
         answer_instruction: str,
         temperature: float = 0.5,
     ) -> AsyncGenerator[str, None]:
-        """Stream a response from Ollama using RAG context."""
+        """Stream a response from LM Studio using RAG context (OpenAI-compatible API)."""
         if not self.chunks:
             yield "⚠️ No document loaded. Please upload a PDF first."
             return
@@ -179,53 +182,61 @@ class RAGEngine:
             },
         ]
 
+        # OpenAI-compatible payload (LM Studio format)
         payload = {
-            "model": OLLAMA_MODEL,
+            "model": LM_STUDIO_MODEL,
             "messages": messages,
             "stream": True,
-            "options": {
-                "temperature": temperature,
-                "num_predict": 1024,
-            },
+            "temperature": temperature,
+            "max_tokens": 1024,
         }
 
         try:
             async with httpx.AsyncClient(timeout=120.0) as client:
                 async with client.stream(
                     "POST",
-                    f"{OLLAMA_BASE}/api/chat",
+                    f"{LM_STUDIO_BASE}/chat/completions",
                     json=payload,
+                    headers={"Content-Type": "application/json"},
                 ) as response:
                     response.raise_for_status()
                     async for line in response.aiter_lines():
-                        if line.strip():
-                            try:
-                                data = json.loads(line)
-                                token = data.get("message", {}).get("content", "")
-                                if token:
-                                    yield token
-                                if data.get("done"):
-                                    break
-                            except json.JSONDecodeError:
-                                continue
+                        # OpenAI SSE format: lines start with "data: "
+                        if not line.startswith("data: "):
+                            continue
+                        payload_str = line[6:].strip()
+                        if payload_str == "[DONE]":
+                            break
+                        try:
+                            data = json.loads(payload_str)
+                            token = (
+                                data.get("choices", [{}])[0]
+                                .get("delta", {})
+                                .get("content", "")
+                            )
+                            if token:
+                                yield token
+                        except (json.JSONDecodeError, IndexError):
+                            continue
         except httpx.ConnectError:
             yield (
-                "❌ Cannot connect to Ollama. Make sure Ollama is running: `ollama serve`\n"
-                f"Then pull a model: `ollama pull {OLLAMA_MODEL}`"
+                "❌ Cannot connect to LM Studio. Make sure LM Studio is open and the "
+                "local server is running (default port 1234). "
+                "Go to LM Studio → Local Server → Start Server."
             )
         except httpx.HTTPStatusError as e:
-            yield f"❌ Ollama API error: {e.response.status_code} — {e.response.text}"
+            yield f"❌ LM Studio API error: {e.response.status_code} — {e.response.text}"
         except Exception as e:
             yield f"❌ Unexpected error: {str(e)}"
 
-    async def check_ollama(self) -> dict:
-        """Check if Ollama is running and has models."""
+    async def check_lm_studio(self) -> dict:
+        """Check if LM Studio local server is running and list loaded models."""
         try:
             async with httpx.AsyncClient(timeout=5.0) as client:
-                resp = await client.get(f"{OLLAMA_BASE}/api/tags")
+                resp = await client.get(f"{LM_STUDIO_BASE}/models")
                 resp.raise_for_status()
                 data = resp.json()
-                models = [m["name"] for m in data.get("models", [])]
+                models = [m["id"] for m in data.get("data", [])]
                 return {"available": True, "models": models}
         except Exception as e:
             return {"available": False, "error": str(e), "models": []}
@@ -239,6 +250,8 @@ class RAGEngine:
             "faiss_available": FAISS_AVAILABLE,
             "pymupdf_available": PYMUPDF_AVAILABLE,
             "embedder_ready": self.embedder is not None,
+            "lm_studio_base": LM_STUDIO_BASE,
+            "lm_studio_model": LM_STUDIO_MODEL,
         }
 
     def reset(self):

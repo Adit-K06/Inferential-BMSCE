@@ -1,6 +1,7 @@
 """
 RainDrop RAG — FastAPI Backend
 Weather-synced local PDF chatbot with Butterfly Effect mutations.
+Uses LM Studio (OpenAI-compatible local server) as the language model backend.
 """
 
 import os
@@ -23,11 +24,12 @@ DEFAULT_CITY = os.getenv("DEFAULT_CITY", "Mumbai")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("🌧️  RainDrop RAG starting up...")
-    ollama_status = await rag_engine.check_ollama()
-    if ollama_status["available"]:
-        print(f"✅ Ollama connected. Models: {ollama_status['models']}")
+    lm_status = await rag_engine.check_lm_studio()
+    if lm_status["available"]:
+        print(f"✅ LM Studio connected. Models: {lm_status['models']}")
     else:
-        print(f"⚠️  Ollama not reachable: {ollama_status.get('error')}")
+        print(f"⚠️  LM Studio not reachable: {lm_status.get('error')}")
+        print("   → Open LM Studio → Local Server tab → click \"Start Server\"")
     yield
     print("👋 RainDrop RAG shutting down.")
 
@@ -64,11 +66,11 @@ class ButterflyRequest(BaseModel):
 # ─── Health ─────────────────────────────────────────────────────────────────────
 @app.get("/api/health")
 async def health():
-    ollama = await rag_engine.check_ollama()
+    lm = await rag_engine.check_lm_studio()
     rag_status = rag_engine.get_status()
     return {
         "status": "ok",
-        "ollama": ollama,
+        "lm_studio": lm,
         "rag": rag_status,
         "weather_api_configured": bool(WEATHER_API_KEY),
     }
