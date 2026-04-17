@@ -48,6 +48,18 @@ export const WEATHER_THEMES = {
     accentColor: '#6B7280',
     bgDescription: 'Soft grey-blue',
   },
+  snowy: {
+    mood: 'snowy',
+    label: 'Snowy',
+    emoji: '❄️',
+    moodClass: 'mood-snowy',
+    uiTheme: 'Icy Blue Frosted',
+    aiTone: 'Crisp & Precise',
+    particleType: 'snow',
+    particleCount: 40,
+    accentColor: '#06B6D4',
+    bgDescription: 'Cool slate gradient',
+  },
 }
 
 export const getTheme = (mood) => WEATHER_THEMES[mood] ?? WEATHER_THEMES.cloudy

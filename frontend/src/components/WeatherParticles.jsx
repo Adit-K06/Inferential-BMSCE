@@ -87,6 +87,25 @@ export default function WeatherParticles({ mood }) {
         `
         container.appendChild(mote)
       }
+    } else if (mood === 'snowy') {
+      for (let i = 0; i < 40; i++) {
+        const flake = document.createElement('div')
+        flake.className = 'snow-particle'
+        const left = Math.random() * 100
+        const delay = Math.random() * 5
+        const duration = 2.5 + Math.random() * 3
+        const size = 2 + Math.random() * 5
+        flake.style.cssText = `
+          left: ${left}%;
+          width: ${size}px;
+          height: ${size}px;
+          opacity: ${0.4 + Math.random() * 0.6};
+          animation-duration: ${duration}s;
+          animation-delay: ${delay}s;
+          top: -20px;
+        `
+        container.appendChild(flake)
+      }
     }
   }, [mood])
 

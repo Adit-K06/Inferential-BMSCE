@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Zap, Settings, Github, Cloud } from 'lucide-react'
+import { Zap, Settings } from 'lucide-react'
 
 import { useWeather } from './hooks/useWeather'
 import { useButterflyEffect } from './hooks/useButterflyEffect'
+import { Country, City as CSCity } from 'country-state-city'
+import Select from 'react-select'
 import { getTheme } from './lib/weatherThemes'
 
 import WeatherBadge from './components/WeatherBadge'
@@ -18,7 +20,8 @@ export default function App() {
   const [docStatus, setDocStatus] = useState({ doc_loaded: false, doc_name: '', chunk_count: 0 })
   const [ollamaStatus, setOllamaStatus] = useState(null)
   const [showSettings, setShowSettings] = useState(false)
-  const [cityInput, setCityInput] = useState('Mumbai')
+  const [selectedCountry, setSelectedCountry] = useState(null)
+  const [selectedCity, setSelectedCity] = useState(null)
 
   const { weather, loading: weatherLoading, refetch: refetchWeather } = useWeather(city)
   const butterfly = useButterflyEffect()
@@ -73,12 +76,31 @@ export default function App() {
     setDocStatus({ doc_loaded: false, doc_name: '', chunk_count: 0 })
   }, [])
 
+  const countryOptions = Country.getAllCountries().map(c => ({ value: c.isoCode, label: c.name }))
+  const availableCities = selectedCountry ? CSCity.getCitiesOfCountry(selectedCountry.value) : []
+  const cityOptions = availableCities.map(c => ({ value: c.name, label: c.name }))
+
+  const handleCountryChange = (option) => {
+    setSelectedCountry(option)
+    setSelectedCity(null) // reset city when country changes
+  }
+
   const handleCitySubmit = (e) => {
     e.preventDefault()
-    if (cityInput.trim()) {
-      setCity(cityInput.trim())
+    const location = selectedCity ? selectedCity.label : (selectedCountry ? selectedCountry.label : null)
+    if (location) {
+      setCity(location)
       setShowSettings(false)
     }
+  }
+
+  const selectStyles = {
+    control: (base, state) => ({ ...base, background: 'rgba(255,255,255,0.04)', borderColor: state.isFocused ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.1)', borderRadius: '8px', boxShadow: 'none', minHeight: '34px' }),
+    menu: (base) => ({ ...base, background: '#111520', border: '1px solid rgba(255,255,255,0.1)', zIndex: 100 }),
+    option: (base, state) => ({ ...base, background: state.isFocused ? 'rgba(255,255,255,0.1)' : 'transparent', color: '#e2e8f0', cursor: 'pointer', fontSize: '0.8rem' }),
+    singleValue: (base) => ({ ...base, color: 'var(--text-primary)' }),
+    input: (base) => ({ ...base, color: 'var(--text-primary)' }),
+    placeholder: (base) => ({ ...base, color: 'var(--text-muted)' })
   }
 
   const densityStyle = {
@@ -176,25 +198,33 @@ export default function App() {
           </div>
           <form onSubmit={handleCitySubmit}>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
-              Weather City
+              Weather Location
             </div>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <input
-                id="city-input"
-                value={cityInput}
-                onChange={e => setCityInput(e.target.value)}
-                placeholder="City name..."
-                style={{
-                  flex: 1, padding: '0.4rem 0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  borderRadius: '8px', color: 'var(--text-primary)',
-                  fontSize: '0.8rem', outline: 'none',
-                }}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <Select
+                options={countryOptions}
+                value={selectedCountry}
+                onChange={handleCountryChange}
+                placeholder="Select Country..."
+                styles={selectStyles}
               />
-              <button type="submit" className="btn-accent" style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem' }}>
-                Set
-              </button>
+
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <div style={{ flex: 1 }}>
+                  <Select
+                    options={cityOptions}
+                    value={selectedCity}
+                    onChange={setSelectedCity}
+                    placeholder={selectedCountry ? "Select City..." : "Select Country first"}
+                    isDisabled={!selectedCountry}
+                    styles={selectStyles}
+                  />
+                </div>
+
+                <button type="submit" className="btn-accent" style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem' }} disabled={!selectedCountry}>
+                  Set
+                </button>
+              </div>
             </div>
           </form>
 

@@ -40,11 +40,11 @@ WEATHER_MOODS = {
     "thunderstorm with drizzle": "stormy",
     "thunderstorm with heavy drizzle": "stormy",
     # Snow
-    "light snow": "cloudy",
-    "snow": "cloudy",
-    "heavy snow": "stormy",
-    "sleet": "rainy",
-    "blizzard": "stormy",
+    "light snow": "snowy",
+    "snow": "snowy",
+    "heavy snow": "snowy",
+    "sleet": "snowy",
+    "blizzard": "snowy",
     # Atmosphere
     "mist": "rainy",
     "smoke": "cloudy",
@@ -131,6 +131,24 @@ MOOD_CONFIG = {
         "text_secondary": "#9CA3AF",
         "particle": "cloud",
     },
+    "snowy": {
+        "mood": "snowy",
+        "ui_theme": "Icy blue, frosted glass",
+        "ai_tone": "Crisp, precise, and structured",
+        "emoji": "❄️",
+        "system_prompt_prefix": (
+            "You are a crisp, precise assistant. Keep your responses structured and crystal clear. "
+            "Use logic, step-by-step reasoning, and avoid ambiguity."
+        ),
+        "bg_gradient": "linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)",
+        "accent_color": "#06b6d4",
+        "accent_rgb": "6, 182, 212",
+        "glass_bg": "rgba(6, 182, 212, 0.08)",
+        "border_color": "rgba(6, 182, 212, 0.2)",
+        "text_primary": "#cffafe",
+        "text_secondary": "#22d3ee",
+        "particle": "snow",
+    },
 }
 
 
@@ -211,6 +229,7 @@ def get_mock_weather(mood: str = "rainy") -> WeatherData:
         "rainy": "moderate rain",
         "stormy": "thunderstorm",
         "cloudy": "overcast clouds",
+        "snowy": "snow",
     }
     return {
         "city": "Demo City",

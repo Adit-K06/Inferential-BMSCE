@@ -10,13 +10,16 @@ from fastapi import FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from weather import fetch_weather, get_mock_weather, MOOD_CONFIG
 from butterfly import get_butterfly_changes
 from rag import rag_engine
 
 # ─── Config ────────────────────────────────────────────────────────────────────
-WEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY", "")
+WEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 DEFAULT_CITY = os.getenv("DEFAULT_CITY", "Mumbai")
 
 

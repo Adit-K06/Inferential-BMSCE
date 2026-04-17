@@ -1,5 +1,5 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Nunito:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
 
 /* ─── CSS Variables (Weather Themes) ─────────────────────────────────────── */
 :root {
@@ -370,6 +370,23 @@ html, body {
   width: 1px;
   background: linear-gradient(to bottom, rgba(239, 68, 68, 0.8), transparent);
   animation: rain-drop linear infinite;
+}
+
+@keyframes snow-fall {
+  0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+}
+
+.snow-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #cffafe;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255,255,255,0.8);
+  animation: snow-fall linear infinite;
 }
 
 /* ─── Stormy Glitch Effect ─────────────────────────────────────────────── */
