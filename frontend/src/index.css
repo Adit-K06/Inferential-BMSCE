@@ -1,0 +1,464 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Nunito:wght@400;500;600;700&display=swap');
+
+/* ─── CSS Variables (Weather Themes) ─────────────────────────────────────── */
+:root {
+  /* Default: Cloudy */
+  --bg-primary: linear-gradient(135deg, #0a0c10 0%, #111520 50%, #0d1018 100%);
+  --bg-secondary: rgba(107, 114, 128, 0.06);
+  --accent: #6B7280;
+  --accent-rgb: 107, 114, 128;
+  --glass-bg: rgba(107, 114, 128, 0.08);
+  --glass-border: rgba(107, 114, 128, 0.18);
+  --text-primary: #E5E7EB;
+  --text-secondary: #9CA3AF;
+  --text-muted: #4B5563;
+  --scrollbar-color: rgba(107, 114, 128, 0.3);
+  --font-family: 'Inter', 'Segoe UI', sans-serif;
+  --glow-intensity: 0.15;
+  --animation-speed: 1s;
+
+  /* Butterfly mutations */
+  --butterfly-font: 'Inter', 'Segoe UI', sans-serif;
+  --layout-gap: 1rem;
+}
+
+/* ─── Weather Mood Classes ───────────────────────────────────────────────── */
+.mood-sunny {
+  --bg-primary: linear-gradient(135deg, #1a1200 0%, #2d2000 40%, #1f1800 100%);
+  --bg-secondary: rgba(245, 158, 11, 0.06);
+  --accent: #F59E0B;
+  --accent-rgb: 245, 158, 11;
+  --glass-bg: rgba(245, 158, 11, 0.08);
+  --glass-border: rgba(245, 158, 11, 0.2);
+  --text-primary: #FEF3C7;
+  --text-secondary: #FCD34D;
+  --text-muted: #92400E;
+  --scrollbar-color: rgba(245, 158, 11, 0.3);
+  --glow-intensity: 0.25;
+}
+
+.mood-rainy {
+  --bg-primary: linear-gradient(135deg, #020b18 0%, #051828 50%, #03111f 100%);
+  --bg-secondary: rgba(59, 130, 246, 0.06);
+  --accent: #3B82F6;
+  --accent-rgb: 59, 130, 246;
+  --glass-bg: rgba(59, 130, 246, 0.08);
+  --glass-border: rgba(59, 130, 246, 0.2);
+  --text-primary: #DBEAFE;
+  --text-secondary: #93C5FD;
+  --text-muted: #1E3A5F;
+  --scrollbar-color: rgba(59, 130, 246, 0.3);
+  --glow-intensity: 0.2;
+}
+
+.mood-stormy {
+  --bg-primary: linear-gradient(135deg, #180000 0%, #2a0808 50%, #1f0505 100%);
+  --bg-secondary: rgba(239, 68, 68, 0.06);
+  --accent: #EF4444;
+  --accent-rgb: 239, 68, 68;
+  --glass-bg: rgba(239, 68, 68, 0.08);
+  --glass-border: rgba(239, 68, 68, 0.22);
+  --text-primary: #FEE2E2;
+  --text-secondary: #FCA5A5;
+  --text-muted: #7F1D1D;
+  --scrollbar-color: rgba(239, 68, 68, 0.3);
+  --glow-intensity: 0.3;
+}
+
+/* ─── Base ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-primary);
+  font-family: var(--butterfly-font, var(--font-family));
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+  transition: background 1.2s ease, color 0.6s ease;
+}
+
+/* ─── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-color);
+  border-radius: 2px;
+}
+
+/* ─── Glass Card ─────────────────────────────────────────────────────────── */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-radius: 16px;
+  transition: background 0.8s ease, border-color 0.8s ease;
+}
+
+.glass-subtle {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+}
+
+/* ─── Accent Utilities ───────────────────────────────────────────────────── */
+.accent-text {
+  color: var(--accent);
+  transition: color 0.8s ease;
+}
+
+.accent-bg {
+  background: var(--accent);
+  transition: background 0.8s ease;
+}
+
+.accent-border {
+  border-color: var(--accent);
+}
+
+.accent-glow {
+  box-shadow: 0 0 20px rgba(var(--accent-rgb), var(--glow-intensity));
+  transition: box-shadow 0.8s ease;
+}
+
+.accent-glow-lg {
+  box-shadow: 0 0 40px rgba(var(--accent-rgb), calc(var(--glow-intensity) * 0.8));
+}
+
+/* ─── Message Bubbles ────────────────────────────────────────────────────── */
+.message-user {
+  background: rgba(var(--accent-rgb), 0.15);
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  border-radius: 18px 18px 4px 18px;
+  transition: background 0.8s ease, border-color 0.8s ease;
+}
+
+.message-ai {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px 18px 18px 18px;
+}
+
+.message-ai.mood-rainy-bubble {
+  backdrop-filter: blur(12px);
+  background: rgba(59, 130, 246, 0.07);
+  border-color: rgba(59, 130, 246, 0.15);
+}
+
+/* ─── Upload Zone ────────────────────────────────────────────────────────── */
+.upload-zone {
+  border: 2px dashed rgba(var(--accent-rgb), 0.3);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.upload-zone:hover,
+.upload-zone.drag-over {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.08);
+  box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.15);
+}
+
+/* ─── Buttons ─────────────────────────────────────────────────────────────── */
+.btn-accent {
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.8), rgba(var(--accent-rgb), 0.6));
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  color: #fff;
+  border-radius: 10px;
+  padding: 0.6rem 1.2rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+
+.btn-accent:hover {
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 1), rgba(var(--accent-rgb), 0.8));
+  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-accent:active {
+  transform: translateY(0);
+}
+
+.btn-accent:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.8rem;
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--text-primary);
+}
+
+/* ─── Input ──────────────────────────────────────────────────────────────── */
+.chat-input {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+  width: 100%;
+  padding: 0.75rem 1rem;
+}
+
+.chat-input:focus {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.1);
+}
+
+.chat-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ─── Typing Indicator ───────────────────────────────────────────────────── */
+.typing-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* ─── Animations ─────────────────────────────────────────────────────────── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(40px) scale(0.95); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes slideOutRight {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(40px) scale(0.95); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.2); }
+  50% { box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.5); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes glitch {
+  0%, 92%, 100% { transform: translate(0); }
+  93% { transform: translate(-2px, 1px); }
+  94% { transform: translate(2px, -1px); }
+  95% { transform: translate(-1px, 2px); }
+  96% { transform: translate(1px, -2px); }
+}
+
+@keyframes rain-drop {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+@keyframes butterfly-wing {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.3); }
+}
+
+.animate-fade-slide-up { animation: fadeSlideUp 0.4s ease forwards; }
+.animate-fade-in { animation: fadeIn 0.3s ease forwards; }
+.animate-slide-in-right { animation: slideInRight 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+.animate-slide-out-right { animation: slideOutRight 0.3s ease forwards; }
+.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-spin-slow { animation: spin-slow 8s linear infinite; }
+.animate-glitch { animation: glitch 4s infinite; }
+.animate-butterfly { animation: butterfly-wing 0.3s ease-in-out infinite; }
+
+/* ─── Weather Particles ─────────────────────────────────────────────────── */
+.particles-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.rain-particle {
+  position: absolute;
+  width: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(59, 130, 246, 0.6));
+  animation: rain-drop linear infinite;
+}
+
+.sparkle-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.8);
+  animation: float ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+}
+
+.stormy-particle {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(239, 68, 68, 0.8), transparent);
+  animation: rain-drop linear infinite;
+}
+
+/* ─── Stormy Glitch Effect ─────────────────────────────────────────────── */
+.mood-stormy .glitch-text {
+  animation: glitch 3s infinite;
+}
+
+/* ─── Layout Density ─────────────────────────────────────────────────── */
+.density-tight .message-bubble { padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; }
+.density-normal .message-bubble { padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+.density-relaxed .message-bubble { padding: 1rem 1.25rem; margin-bottom: 1rem; }
+
+/* ─── Weather Badge ─────────────────────────────────────────────────────── */
+.weather-badge {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  transition: all 0.8s ease;
+}
+
+/* ─── Sidebar & Header ─────────────────────────────────────────────────── */
+.sidebar {
+  width: 280px;
+  min-width: 280px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  overflow-y: auto;
+}
+
+.header {
+  height: 60px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 1rem;
+}
+
+/* ─── Toast ──────────────────────────────────────────────────────────────── */
+.butterfly-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1000;
+  max-width: 380px;
+  background: rgba(10, 10, 20, 0.92);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+/* ─── Streaming cursor ───────────────────────────────────────────────────── */
+.streaming-cursor::after {
+  content: '▋';
+  color: var(--accent);
+  animation: pulse-glow 0.8s ease-in-out infinite;
+  margin-left: 2px;
+}
+
+/* ─── Progress bar ─────────────────────────────────────────────────────── */
+.progress-bar {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s linear infinite;
+  border-radius: 2px;
+}
+
+/* ─── Scrollable chat area ─────────────────────────────────────────────── */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  scroll-behavior: smooth;
+}

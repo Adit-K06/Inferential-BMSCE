@@ -1,0 +1,9 @@
+fastapi==0.118.0
+uvicorn==0.38.0
+pymupdf==1.25.5
+faiss-cpu==1.10.0
+sentence-transformers==3.4.1
+requests==2.32.3
+python-multipart==0.0.20
+numpy==2.2.4
+httpx==0.28.1
